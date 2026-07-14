@@ -71,12 +71,12 @@ class _AddBookScreenState extends State<AddBookScreen> {
                   ),
                   const SizedBox(height: MySizes.paddingSizeLarge,),
                   DottedBorder(
-                      dashPattern: const [8, 4],
-                      strokeWidth: 1.5,
-                      color: MyColor.getSecondaryColor(),
-                      strokeCap: StrokeCap.round,
-                      borderType: BorderType.RRect,
-                      radius: const Radius.circular(16),
+                      // dashPattern: const [8, 4],
+                      // strokeWidth: 1.5,
+                      // color: MyColor.getSecondaryColor(),
+                      // strokeCap: StrokeCap.round,
+                      // borderType: BorderType.RRect,
+                      // radius: const Radius.circular(16),
                       child: Center(
                         child: InkWell(
                             onTap: () async {

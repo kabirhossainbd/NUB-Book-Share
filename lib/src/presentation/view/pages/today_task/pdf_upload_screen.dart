@@ -49,12 +49,12 @@ class _PDFUploadScreenState extends State<PDFUploadScreen> {
                 ),
                 const SizedBox(height: MySizes.paddingSizeLarge,),
                 DottedBorder(
-                    dashPattern: const [8, 4],
-                    strokeWidth: 1.5,
-                    color: MyColor.getSecondaryColor(),
-                    strokeCap: StrokeCap.round,
-                    borderType: BorderType.RRect,
-                    radius: const Radius.circular(16),
+                    // dashPattern: const [8, 4],
+                    // strokeWidth: 1.5,
+                    // color: MyColor.getSecondaryColor(),
+                    // strokeCap: StrokeCap.round,
+                    // borderType: BorderType.RRect,
+                    // radius: const Radius.circular(16),
                     child: Center(
                       child: InkWell(
                           onTap: () async {

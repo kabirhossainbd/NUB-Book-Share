@@ -29,70 +29,81 @@ const AndroidNotificationChannel channel = AndroidNotificationChannel(
 );
 
 
-void handleNotification() async {
-  await LocalNotification().getLocalPlugin().resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.createNotificationChannel(channel);
+Future<void> handleNotification() async {
+  // Create notification channel (only Android)
+  await LocalNotification()
+      .getLocalPlugin()
+      .resolvePlatformSpecificImplementation<
+      AndroidFlutterLocalNotificationsPlugin>()
+      ?.createNotificationChannel(channel);
+
+  // Awesome notification init (only once!)
+  AwesomeNotifications().initialize(
+    null,
+    [
+      NotificationChannel(
+        channelKey: 'nub_channel',
+        channelName: 'NUB Channel',
+        channelDescription: 'NUB Book Notification',
+        ledColor: Colors.white,
+        importance: NotificationImportance.Max,
+      )
+    ],
+  );
+
+  // Check permission
+  if (!await AwesomeNotifications().isNotificationAllowed()) {
+    await AwesomeNotifications().requestPermissionToSendNotifications();
+  }
+
+  // Background handler (must be top-level or static function)
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
+  // Foreground message
   FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
     RemoteNotification? notification = message.notification;
     AndroidNotification? android = message.notification?.android;
-    // var remoteData = message.data;
 
-    var initializationSettingsAndroid = const AndroidInitializationSettings('notification_icon.png');
-    var initializationSettingsIOS = const IOSInitializationSettings();
-    var initializationSettings = InitializationSettings(android: initializationSettingsAndroid, iOS: initializationSettingsIOS);
-    LocalNotification().getLocalPlugin().initialize(initializationSettings, onSelectNotification: (st) {
-      debugPrint("data ---------------------> $st");
-      Map valueMap = jsonDecode(st ?? '');
-      debugPrint("value Map -> $valueMap");
-    });
-
-    AwesomeNotifications().initialize(null, [NotificationChannel(
-      channelKey: 'nub_channel',
-      channelName: 'nub_channelName',
-      channelDescription: 'NUB Book Notification',
-      ledColor: Colors.white,
-      importance: NotificationImportance.Max,
-    )]);
-
-    AwesomeNotifications().isNotificationAllowed().then((isAllowed){
-      if(!isAllowed){
-        AwesomeNotifications().requestPermissionToSendNotifications();
-      }
-    });
-
-
-    /// show the notification for user
     if (notification != null && android != null) {
-      Map<String, String> stringQueryParameters = message.data.map((key, value) => MapEntry(key, value!.toString()));
+      Map<String, String> stringQueryParameters =
+      message.data.map((key, value) => MapEntry(key, value.toString()));
+
       await AwesomeNotifications().createNotification(
         content: NotificationContent(
-            id: notification.hashCode,
-            channelKey: 'nub_channel',
-            title: notification.title,
-            body: notification.body,
-            payload: stringQueryParameters,
-            criticalAlert: true,
-            wakeUpScreen: true,
-            notificationLayout: NotificationLayout.Default,
-            displayOnBackground: true,
-            roundedBigPicture: true,
-            roundedLargeIcon: true,
-            displayOnForeground: true
+          id: notification.hashCode,
+          channelKey: 'nub_channel',
+          title: notification.title,
+          body: notification.body,
+          payload: stringQueryParameters,
+          criticalAlert: true,
+          wakeUpScreen: true,
+          displayOnBackground: true,
+          displayOnForeground: true,
+          notificationLayout: NotificationLayout.Default,
+          roundedBigPicture: true,
+          roundedLargeIcon: true,
         ),
       );
     }
   });
 
-  FirebaseMessaging.onMessageOpenedApp.listen((message) {
-    debugPrint(" ${message.data["data"]}---onMessageOpenedApp----: \n${message.data.toString()}");
-  }).onData((data) {
-    var valueMap = data.data;
-      Get.to(ChatScreen(user: ChatUser.fromJson(valueMap)));
-      debugPrint("This is for background notification data -> $valueMap");
+  // When user taps notification
+  FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+    debugPrint("onMessageOpenedApp -> ${message.data}");
+
+    if (message.data.isNotEmpty) {
+      Get.to(ChatScreen(user: ChatUser.fromJson(message.data)));
+    }
   });
-  FirebaseMessaging.instance.getInitialMessage().then((value) => value != null ? firebaseMessagingBackgroundHandler : false);
+
+  // Handle when app opened from terminated state
+  FirebaseMessaging.instance.getInitialMessage().then((message) {
+    if (message != null) {
+      firebaseMessagingBackgroundHandler(message);
+    }
+  });
 }
+
 
 
 

@@ -1,6 +1,6 @@
 // This is a generated file; do not edit or check into version control.
-FLUTTER_ROOT=/Users/mdkabirhossain/Documents/Flutter Sdk/Flutter 3.16.0
-FLUTTER_APPLICATION_PATH=/Users/mdkabirhossain/Documents/My Task/plugins/easy_date_timeline
+FLUTTER_ROOT=/Users/simecsystem/Documents/flutter
+FLUTTER_APPLICATION_PATH=/Users/simecsystem/Downloads/NUB-Book-Share/plugins/easy_date_timeline
 COCOAPODS_PARALLEL_CODE_SIGN=true
 FLUTTER_BUILD_DIR=build
 FLUTTER_BUILD_NAME=1.0.4
