@@ -36,7 +36,7 @@ dependencies:
   extended_image_library: ^5.0.1
 
   google_mlkit_text_recognition: ^0.12.0
-  screenshot: ^2.4.0
+  screenshot: ^3.0.0
 
   # time_picker_spinner (plugin) - you'd bump version inside your plugin's pubspec
 
