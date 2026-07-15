@@ -12,6 +12,7 @@ class ChatUser {
   String? lastActive;
   String? email;
   String? pushToken;
+  String? type;
 
   ChatUser({
     required this.id,
@@ -27,6 +28,7 @@ class ChatUser {
     this.lastActive,
     required this.email,
     required this.pushToken,
+    required this.type,
   });
 
   ChatUser.fromJson(Map<String, dynamic> json) {
@@ -43,6 +45,7 @@ class ChatUser {
     lastActive = json['last_active'];
     email = json['email'];
     pushToken = json['push_token'];
+    type = json['type'];
   }
 
   Map<String, dynamic> toJson() {
@@ -60,6 +63,7 @@ class ChatUser {
     data['last_active'] = lastActive;
     data['email'] = email;
     data['push_token'] = pushToken;
+    data['type'] = type;
     return data;
   }
 }

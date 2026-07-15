@@ -30,7 +30,7 @@ class BookController extends GetxController implements GetxService, BaseControll
   bool _isSliderEmpty = true;
   bool get isSliderEmpty => _isSliderEmpty;
 
-  void getAllSlider() async {
+  Future getAllSlider() async {
     _sliderList = [];
     var books = await db.collection("slider").get();
     for (var book in books.docs) {
@@ -57,20 +57,67 @@ class BookController extends GetxController implements GetxService, BaseControll
   List<BookModel> _bookDataList = [];
   List<BookModel> get bookDataList => _bookDataList;
 
+  List<BookModel> _searchBookDataList = [];
+  List<BookModel> get searchBookDataList => _searchBookDataList;
+
   bool _isBookEmpty = true;
   bool get isBookEmpty => _isBookEmpty;
-
-  Future getAllBooks(bool reload) async {
+  Future getAllBooks() async {
     _bookDataList = [];
-    // if(reload){
-    //   update();
-    // }
-    var books = await db.collection("Books").get();
+    _searchBookDataList = [];
+    var books = await db.collection("Books")
+        .where('status', isEqualTo: 'complete')
+        .get();
     for (var book in books.docs) {
       _bookDataList.add(BookModel.fromJson(book.data()));
+      _searchBookDataList.add(BookModel.fromJson(book.data()));
     }
     fetchUsersWhoUploadedBook();
     _isBookEmpty = false;
+    update();
+  }
+
+  Future getFilterAllBooks(String authorName) async {
+    _isBookEmpty = true;
+    update();
+    _bookDataList = [];
+    _searchBookDataList = [];
+    var books = await db.collection("Books")
+        .where('status', isEqualTo: 'complete')
+        .where('topic_name', isEqualTo: authorName)
+        .get();
+    for (var book in books.docs) {
+      _bookDataList.add(BookModel.fromJson(book.data()));
+      _searchBookDataList.add(BookModel.fromJson(book.data()));
+    }
+    fetchUsersWhoUploadedBook();
+    _isBookEmpty = false;
+    update();
+  }
+
+
+
+
+  ///pending books
+  List<BookModel> _pendingBookDataList = [];
+  List<BookModel> get pendingBookDataList => _pendingBookDataList;
+
+  bool _isPendingBookEmpty = true;
+  bool get isPendingBookEmpty => _isPendingBookEmpty;
+
+  Future getPendingAllBooks() async {
+    _pendingBookDataList = [];
+    QuerySnapshot<Map<String, dynamic>> books;
+    if(APIs.me.type!.contains('admin')){
+       books = await db.collection("Books").where('status', isEqualTo: 'pending').get();
+    }else{
+       books = await db.collection('userBook').doc(fAuth.currentUser!.uid).collection("Books").where('status', isEqualTo: 'pending').get();
+    }
+    for (var book in books.docs) {
+      _pendingBookDataList.add(BookModel.fromJson(book.data()));
+    }
+    fetchUsersWhoUploadedBook();
+    _isPendingBookEmpty = false;
     update();
   }
 
@@ -85,7 +132,7 @@ class BookController extends GetxController implements GetxService, BaseControll
   int get totalUserBooksSize => _totalUserBooksSize;
   void getUserBook() async {
     _currentUserBooksList = [];
-    var books = await db.collection("userBook").doc(fAuth.currentUser!.uid).collection("Books").get();
+    var books = await db.collection("userBook").doc(fAuth.currentUser!.uid).collection("Books").where('status', isEqualTo: 'complete').get();
     _totalUserBooksSize = books.docs.length;
     for (var book in books.docs) {
       _currentUserBooksList.add(BookModel.fromJson(book.data()));
@@ -94,6 +141,31 @@ class BookController extends GetxController implements GetxService, BaseControll
     update();
   }
 
+
+
+  /// continue book list
+  List<BookModel> _continueBooksList = [];
+  List<BookModel> get continueBooksList => _continueBooksList;
+
+  List<BookModel> _searchContinueList = [];
+  List<BookModel> get searchContinueList => _searchContinueList;
+
+  bool _isContinueBooksEmpty = true;
+  bool get isContinueBooksEmpty => _isContinueBooksEmpty;
+  int _continueTotalBooksSize = 0;
+  int get continueTotalBooksSize => _continueTotalBooksSize;
+  Future getContinueBookList() async {
+    _continueBooksList = [];
+    _searchContinueList = [];
+    var books = await db.collection("continueBook").doc(fAuth.currentUser!.uid).collection("Books").where('status', isEqualTo: 'complete').get();
+    _continueTotalBooksSize = books.docs.length;
+    for (var book in books.docs) {
+      _continueBooksList.add(BookModel.fromJson(book.data()));
+      _searchContinueList.add(BookModel.fromJson(book.data()));
+    }
+    _isContinueBooksEmpty = false;
+    update();
+  }
 
 
   List<BookModel> _authorBooksList = [];
@@ -105,7 +177,7 @@ class BookController extends GetxController implements GetxService, BaseControll
   void getAuthorBooks(String userId) async {
     _isAuthorBooksEmpty = true;
     _authorBooksList = [];
-    var books = await db.collection("userBook").doc(userId).collection("Books").get();
+    var books = await db.collection("userBook").doc(userId).collection("Books").where('status', isEqualTo: 'complete').get();
     for (var book in books.docs) {
       _authorBooksList.add(BookModel.fromJson(book.data()));
     }
@@ -179,6 +251,7 @@ class BookController extends GetxController implements GetxService, BaseControll
       coverPhoto: imageUrl,
       pdfUrl: pdfUrl,
       isFav: false,
+        status: APIs.me.type!.contains('user') ? 'pending' : 'complete'
     );
     await db.collection("Books").add(newBook.toJson());
     addBookInUserDb(newBook);
@@ -195,6 +268,18 @@ class BookController extends GetxController implements GetxService, BaseControll
   }
 
 
+  ///Update book status
+  // for updating user information
+   Future<void> updateBookStatus(String status, int index) async {
+    DialogHelper.showLoading();
+     var books = await db.collection("Books").where('status', isEqualTo: 'pending').get();
+    await db.collection('Books').doc(books.docs[index].id).update({
+      'status': status,
+    });
+    DialogHelper.hideLoading();
+    update();
+  }
+
   Future<List<ChatUser>> fetchPublishersFromBooks(List<BookModel> books) async {
     final firestore = FirebaseFirestore.instance;
 
@@ -209,8 +294,13 @@ class BookController extends GetxController implements GetxService, BaseControll
 
   List<ChatUser> _authorList = [];
   List<ChatUser> get authorList => _authorList;
+
+  List<ChatUser> _searchAuthorList = [];
+  List<ChatUser> get searchAuthorList => _searchAuthorList;
+
   fetchUsersWhoUploadedBook() async {
     _authorList = await fetchPublishersFromBooks(_bookDataList);
+    _searchAuthorList = await fetchPublishersFromBooks(_bookDataList);
     update();
   }
 
@@ -226,6 +316,24 @@ class BookController extends GetxController implements GetxService, BaseControll
     getAuthorBooks(userId);
     //update();
   }
+
+
+
+  authorSearch(String query){
+    _searchAuthorList.clear();
+    if(query.isEmpty){
+      update();
+    }
+    for(var item in _authorList){
+      if(item.name!.toUpperCase().startsWith(query) || item.name!.toLowerCase().startsWith(query)){
+        _searchAuthorList.add(item);
+        break;
+      }
+    }
+    update();
+  }
+
+
 
 
   double _progress = 0;
@@ -290,6 +398,84 @@ class BookController extends GetxController implements GetxService, BaseControll
 
   void addBookInUserDb(BookModel book) async {
     await db.collection("userBook").doc(fAuth.currentUser!.uid).collection("Books").add(book.toJson());
+  }
+
+
+  void addContinueBook(BookModel book) async {
+    int duplicateIndex = checkDuplicacy(book.id ?? '0');
+    if (duplicateIndex == -1) {
+      await db.collection("continueBook").doc(fAuth.currentUser!.uid).collection("Books").add(book.toJson());
+    }
+    update();
+  }
+
+  int checkDuplicacy(String id) {
+    for (int i = 0; i < _continueBooksList.length; i++) {
+      if (_continueBooksList[i].id!.contains(id)) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  void updateProgressbar(double progress) async {
+    QuerySnapshot snap = await db.collection("continueBook").doc(fAuth.currentUser!.uid).collection('Books').where('status', isEqualTo: 'complete').get();
+    for (var element in snap.docs) {
+      await db.collection('continueBook').doc(fAuth.currentUser!.uid).collection('Books').doc(element.id).update({
+        "progress" : progress
+      });
+      break;
+    }
+  }
+
+
+
+  ///search all data
+  searchAllUsers(String query){
+    _searchAuthorList = [];
+    _searchContinueList = [];
+    _searchBookDataList = [];
+    if(query.isEmpty){
+      update();
+    }
+    for(var item in _authorList){
+      if(item.name!.toUpperCase().startsWith(query) || item.name!.toLowerCase().startsWith(query)){
+        _searchAuthorList.add(item);
+        break;
+      }
+    }
+
+    for(var item in _continueBooksList){
+      if(item.name!.toUpperCase().startsWith(query) || item.name!.toLowerCase().startsWith(query)){
+        _searchContinueList.add(item);
+        break;
+      }
+    }
+
+    for(var item in _bookDataList){
+      if(item.name!.toUpperCase().startsWith(query) || item.name!.toLowerCase().startsWith(query)){
+        _searchBookDataList.add(item);
+        break;
+      }
+    }
+    update();
+  }
+
+
+  clearSearch(){
+    _searchAuthorList.clear();
+    _searchContinueList.clear();
+    _searchBookDataList.clear();
+  }
+
+  int _categoryIndex = -1;
+  int get categoryIndex => _categoryIndex;
+
+  setCategoryIndex(int index, bool notify){
+    _categoryIndex = index;
+    if(notify){
+      update();
+    }
   }
 
 

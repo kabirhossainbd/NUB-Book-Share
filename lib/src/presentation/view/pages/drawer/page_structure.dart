@@ -2,14 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_zoom_drawer/flutter_zoom_drawer.dart';
 import 'package:get/get.dart';
 import 'package:nub_book_sharing/controller/home_controller.dart';
 import 'package:nub_book_sharing/services/apis.dart';
 import 'package:nub_book_sharing/src/presentation/view/component/m_toast.dart';
-import 'package:nub_book_sharing/src/presentation/view/pages/profile/profile_screen.dart';
+import 'package:nub_book_sharing/src/presentation/view/pages/profile/edit_profile.dart';
 import 'package:nub_book_sharing/src/utils/constants/m_colors.dart';
 import 'package:nub_book_sharing/src/utils/constants/m_dimensions.dart';
+import 'package:nub_book_sharing/src/utils/constants/m_images.dart';
 import 'package:nub_book_sharing/src/utils/constants/m_styles.dart';
 import 'package:page_transition/page_transition.dart';
 
@@ -73,8 +75,8 @@ class _PageStructureState extends State<PageStructure> {
             title:  Text(home.appbarTitle, style: robotoBold.copyWith(fontSize: MySizes.fontSizeExtraLarge),),
             actions: [
               IconButton(onPressed: (){
-                Navigator.push(context, PageTransition(child: const ProfileScreen(), type: PageTransitionType.rightToLeft));
-              }, icon: const Icon(CupertinoIcons.person, size: 28,)),
+                Navigator.push(context, PageTransition(child:  EditProfileScreen(user: APIs.me), type: PageTransitionType.rightToLeft));
+              }, icon: SvgPicture.asset(MyImage.edit, height: 24,width: 24, color: Colors.white,)),
               const SizedBox(width: 8)
             ],
           ),

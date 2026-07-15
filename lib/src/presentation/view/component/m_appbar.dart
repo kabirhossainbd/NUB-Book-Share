@@ -24,7 +24,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
         highlightColor: Colors.transparent,
         hoverColor: Colors.transparent,
         focusColor: Colors.transparent,
-        icon: const Icon(Icons.arrow_back, color: MyColor.colorWhite, size: 20,),
+        icon: const Icon(Icons.arrow_back, color: MyColor.colorWhite, size: 24,),
         onPressed: () => onBackPressed != null ? onBackPressed!() : Get.back(canPop: true),
       ) : const SizedBox(),
       leadingWidth: isBackButtonExist! ? 50 : 10,

@@ -63,7 +63,6 @@ class _MyAppState extends State<MyApp> {
       return GetBuilder<LocalizationController>(builder: (local) {
         return GetMaterialApp(
           locale: local.locale,
-          // locale: Get.deviceLocale,
           translations: LocaleString(localString: widget.localString),
           fallbackLocale: const Locale('en', 'US'),
           title: MyStrings.appName,

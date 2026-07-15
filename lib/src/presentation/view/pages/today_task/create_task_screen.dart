@@ -29,9 +29,9 @@ class _AddBookScreenState extends State<AddBookScreen> {
   final TextEditingController _titleController = TextEditingController();
   final FocusNode _titleFocus = FocusNode();
 
-  final TextEditingController _topicController = TextEditingController();
+  /*final TextEditingController _topicController = TextEditingController();
   final FocusNode _topicFocus = FocusNode();
-
+*/
   final TextEditingController _subController = TextEditingController();
   final FocusNode _subFocus = FocusNode();
 
@@ -45,12 +45,13 @@ class _AddBookScreenState extends State<AddBookScreen> {
   DateTime setTime = DateTime.now();
 
   bool _isBtnActive = false;
+  final List<String> _categoryList = ['CSE', 'EEE','LLB','TextTile',"Others"];
 
   @override
   Widget build(BuildContext context) {
     return GetBuilder<BookController>(
       builder: (book){
-        if(book.file != null && _titleController.text.isNotEmpty && _topicController.text.isNotEmpty && book.selectDate != null && _descriptionController.text.isNotEmpty ){
+        if(book.file != null && _titleController.text.isNotEmpty && book.categoryIndex != -1 && book.selectDate != null && _descriptionController.text.isNotEmpty ){
           _isBtnActive = true;
         }else{
           _isBtnActive = false;
@@ -161,7 +162,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
                   CustomTextField(
                     controller: _titleController,
                     focusNode: _titleFocus,
-                    nextFocus: _topicFocus,
+                    nextFocus: _subFocus,
                     hintText: 'Type product title',
                     fillColor: MyColor.colorWhite,
                     inputAction: TextInputAction.next,
@@ -176,13 +177,13 @@ class _AddBookScreenState extends State<AddBookScreen> {
 
                   /// for Category
                   const SizedBox(height: MySizes.paddingSizeLarge,),
-                  Text('Book Category/ Topic Name *', style: robotoLight.copyWith(color: MyColor.getTitleColor(), fontSize: MySizes.fontSizeLarge),),
+                  Text('Faculty Name/ Dept Name *', style: robotoLight.copyWith(color: MyColor.getTitleColor(), fontSize: MySizes.fontSizeLarge),),
                   const SizedBox(height: 6,),
-                  CustomTextField(
+                /*  CustomTextField(
                     controller: _topicController,
                     focusNode: _topicFocus,
                     nextFocus: _subFocus,
-                    hintText: 'Type product title',
+                    hintText: 'Type department name',
                     fillColor: MyColor.colorWhite,
                     inputAction: TextInputAction.next,
                     inputType: TextInputType.text,
@@ -192,8 +193,28 @@ class _AddBookScreenState extends State<AddBookScreen> {
                     isShowSuffixIcon: true,
                     borderRadius: BorderRadius.circular(8),
                     onChanged: (text)=>setState(() {}),
-                  ),
+                  ),*/
 
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: _categoryList.map((item){
+                        int index = _categoryList.indexOf(item);
+                        return GestureDetector(
+                          onTap: ()=> book.setCategoryIndex(index, true),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            margin: const EdgeInsets.only(right: 12),
+                            decoration: BoxDecoration(
+                                color: book.categoryIndex == index ? MyColor.getPrimaryColor() : MyColor.getGreyColor(),
+                                borderRadius: BorderRadius.circular(16)
+                            ),
+                            child: Text(item, style: robotoRegular.copyWith(color: book.categoryIndex == index ? MyColor.colorWhite : MyColor.getBorderColor(), fontSize: MySizes.fontSizeDefault),),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
                   /// for Subject Code
                   const SizedBox(height: MySizes.paddingSizeLarge,),
                   Text('Subject Code', style: robotoLight.copyWith(color: MyColor.getTitleColor(), fontSize: MySizes.fontSizeLarge),),
@@ -288,7 +309,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
                     child: CustomButton(isColor: _isBtnActive,isLoader: book.isPostUploading,text: 'Next', onTap: (){
                       BookModel bookModel = BookModel(
                           name: _titleController.text,
-                          topicName: _topicController.text,
+                          topicName: _categoryList[book.categoryIndex],
                           authorName: _authorController.text,
                           subjectCode: _subController.text,
                           description: _descriptionController.text,

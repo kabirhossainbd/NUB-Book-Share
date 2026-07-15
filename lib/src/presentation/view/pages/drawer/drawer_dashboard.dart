@@ -5,7 +5,8 @@ import 'package:nub_book_sharing/src/presentation/view/pages/drawer/page_structu
 
 
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({super.key});
+  final int pageIndex;
+  const DashboardScreen({super.key, this.pageIndex = 0});
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -14,6 +15,12 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   final _drawerController = ZoomDrawerController();
   int _currentPage = 0;
+
+  @override
+  void initState() {
+    _currentPage = widget.pageIndex;
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +66,7 @@ class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 
   @override
-  _MainScreenState createState() => _MainScreenState();
+  State<MainScreen> createState() => _MainScreenState();
 }
 
 class _MainScreenState extends State<MainScreen> {

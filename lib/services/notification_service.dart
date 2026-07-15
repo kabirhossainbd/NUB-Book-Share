@@ -39,9 +39,10 @@ void handleNotification() async {
     // var remoteData = message.data;
 
     var initializationSettingsAndroid = const AndroidInitializationSettings('notification_icon.png');
-    var initializationSettingsIOS = const IOSInitializationSettings();
-    var initializationSettings = InitializationSettings(android: initializationSettingsAndroid, iOS: initializationSettingsIOS);
-    LocalNotification().getLocalPlugin().initialize(initializationSettings, onSelectNotification: (st) {
+    var initializationSettingsDarwin = const DarwinInitializationSettings();
+    var initializationSettings = InitializationSettings(android: initializationSettingsAndroid, iOS: initializationSettingsDarwin, macOS: initializationSettingsDarwin);
+    LocalNotification().getLocalPlugin().initialize(initializationSettings, onDidReceiveNotificationResponse: (NotificationResponse response) {
+      String? st = response.payload;
       debugPrint("data ---------------------> $st");
       Map valueMap = jsonDecode(st ?? '');
       debugPrint("value Map -> $valueMap");

@@ -1,7 +1,7 @@
 #!/bin/sh
 # This is a generated file; do not edit or check into version control.
-export "FLUTTER_ROOT=/Users/mdkabirhossain/Documents/Flutter Sdk/Flutter 3.16.0"
-export "FLUTTER_APPLICATION_PATH=/Users/mdkabirhossain/Documents/My Task/plugins/easy_date_timeline"
+export "FLUTTER_ROOT=/Users/mdkabirhossain/Documents/Flutter Sdk/Flutter 3.24.5"
+export "FLUTTER_APPLICATION_PATH=/Users/mdkabirhossain/Documents/Flutter Project/Nub Book Sharing/plugins/easy_date_timeline"
 export "COCOAPODS_PARALLEL_CODE_SIGN=true"
 export "FLUTTER_BUILD_DIR=build"
 export "FLUTTER_BUILD_NAME=1.0.4"

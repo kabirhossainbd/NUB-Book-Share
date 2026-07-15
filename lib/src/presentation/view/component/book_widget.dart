@@ -17,7 +17,7 @@ import '../../../utils/constants/m_colors.dart';
 class BookWidget extends StatelessWidget {
   final BookModel bookModel;
   final bool isReading, isList;
-  const BookWidget({super.key, required this.bookModel, this.isReading = true, this.isList = false});
+  const BookWidget({super.key, required this.bookModel, this.isReading = false, this.isList = false});
 
   @override
   Widget build(BuildContext context) {
@@ -143,7 +143,7 @@ class BookWidget extends StatelessWidget {
                           ],
                           Row(
                             children: [
-                              Text(bookModel.authorName ?? '', style: robotoLight.copyWith(color: MyColor.getTextColor(), fontSize: MySizes.fontSizeDefault),),
+                              Flexible(child: Text(bookModel.authorName ?? '', style: robotoLight.copyWith(color: MyColor.getTextColor(), fontSize: MySizes.fontSizeDefault),)),
                               Container(
                                 margin: const EdgeInsets.symmetric(horizontal: 8),
                                 height: 10,
@@ -171,7 +171,7 @@ class BookWidget extends StatelessWidget {
                             Row( crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text('Progress', style: robotoRegular.copyWith(color: MyColor.getTextColor(), fontSize: MySizes.fontSizeSmall)),
-                                Text('50%', style: robotoRegular.copyWith(color: MyColor.getTextColor(), fontSize: MySizes.fontSizeSmall)),
+                                Text('${bookModel.progress?.toStringAsFixed(0)}%', style: robotoRegular.copyWith(color: MyColor.getTextColor(), fontSize: MySizes.fontSizeSmall)),
                               ],
                             ),
                             const SizedBox(height: 4),
@@ -179,7 +179,7 @@ class BookWidget extends StatelessWidget {
                               padding: EdgeInsets.zero,
                               width: Get.width * 0.4,
                               lineHeight: 5.0,
-                              percent: 0.5,
+                              percent: bookModel.progress!.toDouble()/100,
                               barRadius: const Radius.circular(50),
                               backgroundColor: MyColor.getGreyColor(),
                               progressColor: MyColor.getPrimaryColor(),
@@ -287,7 +287,7 @@ class BookWidget extends StatelessWidget {
                     child: Row( crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text('Progress', style: robotoRegular.copyWith(color: MyColor.getTextColor(), fontSize: MySizes.fontSizeSmall)),
-                        Text('${bookModel.progress}%', style: robotoRegular.copyWith(color: MyColor.getTextColor(), fontSize: MySizes.fontSizeSmall)),
+                        Text('${bookModel.progress?.toStringAsFixed(0)}%', style: robotoRegular.copyWith(color: MyColor.getTextColor(), fontSize: MySizes.fontSizeSmall)),
 
                       ],
                     ),

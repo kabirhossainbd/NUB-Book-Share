@@ -13,10 +13,11 @@ class BookModel {
   String? subName;
   String? topicName;
   String? description;
-  int? progress;
+  double? progress;
   String? authorName;
   String? createAt;
   bool? isFav;
+  String? status;
 
   BookModel(
       {this.id,
@@ -37,6 +38,7 @@ class BookModel {
         this.authorName,
         this.createAt,
         this.isFav,
+        this.status,
       });
 
   BookModel.fromJson(Map<String, dynamic> json) {
@@ -54,10 +56,11 @@ class BookModel {
     subName = json['sub_name'];
     topicName = json['topic_name'];
     description = json['description'];
-    progress = json['progress'];
+    progress = json['progress'].toDouble();
     authorName = json['author_name'];
     createAt = json['createAt'];
     isFav = json['isFav'];
+    status = json['status'];
   }
 
   Map<String, dynamic> toJson() {
@@ -80,6 +83,7 @@ class BookModel {
     data['author_name'] = authorName;
     data['createAt'] = createAt;
     data['isFav'] = isFav;
+    data['status'] = status;
     return data;
   }
 }

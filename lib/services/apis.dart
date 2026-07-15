@@ -34,7 +34,9 @@ class APIs {
       createdAt: '',
       isOnline: '0',
       lastActive: '',
-      pushToken: '');
+      pushToken: '',
+      type: 'user'
+  );
 
   // to return current user
   static User get user => auth.currentUser!;
@@ -165,7 +167,9 @@ class APIs {
         createdAt: time,
         isOnline: '0',
         lastActive: time,
-        pushToken: '');
+        pushToken: '',
+        type: 'user'
+    );
 
     return await firestore
         .collection('users')
@@ -190,7 +194,7 @@ class APIs {
 
   // for adding an user to my user when first message is send
   static Future<void> sendFirstMessage(
-      ChatUser chatUser, String msg, Type type) async {
+      ChatUser chatUser, String msg, MessageType type) async {
     await firestore
         .collection('users')
         .doc(chatUser.id)
@@ -263,7 +267,7 @@ class APIs {
   }
 
   // for sending message
-  static Future<void> sendMessage(ChatUser chatUser, String msg, Type type) async {
+  static Future<void> sendMessage(ChatUser chatUser, String msg, MessageType type) async {
     //message sending time (also used as id)
     final time = DateTime.now().millisecondsSinceEpoch.toString();
 
@@ -277,7 +281,7 @@ class APIs {
         sent: time);
 
     final ref = firestore.collection('chats/${getConversationID(chatUser.id ?? '0')}/messages/');
-    await ref.doc(time).set(message.toJson()).then((value) => sendPushNotification(chatUser, type == Type.text ? msg : 'Sent image'));
+    await ref.doc(time).set(message.toJson()).then((value) => sendPushNotification(chatUser, type == MessageType.text ? msg : 'Sent image'));
   }
 
   //update read status of message
@@ -316,7 +320,7 @@ class APIs {
 
     //updating image in firestore database
     final imageUrl = await ref.getDownloadURL();
-    await sendMessage(chatUser, imageUrl, Type.image);
+    await sendMessage(chatUser, imageUrl, MessageType.image);
   }
 
   //delete message
@@ -326,7 +330,7 @@ class APIs {
         .doc(message.sent)
         .delete();
 
-    if (message.type == Type.image) {
+    if (message.type == MessageType.image) {
       await storage.refFromURL(message.msg).delete();
     }
   }

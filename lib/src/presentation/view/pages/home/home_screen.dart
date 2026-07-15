@@ -1,6 +1,6 @@
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide CarouselController;
 import 'package:get/get.dart';
 import 'package:nub_book_sharing/controller/book_controller.dart';
 import 'package:nub_book_sharing/controller/home_controller.dart';
@@ -9,7 +9,7 @@ import 'package:nub_book_sharing/src/presentation/view/component/custom_image.da
 import 'package:nub_book_sharing/src/presentation/view/component/no_data_screen.dart';
 import 'package:nub_book_sharing/src/presentation/view/pages/author/author_profile_screen.dart';
 import 'package:nub_book_sharing/src/presentation/view/pages/author/author_screen.dart';
-import 'package:nub_book_sharing/src/presentation/view/pages/home/ggg.dart';
+import 'package:nub_book_sharing/src/presentation/view/pages/search/search_screen.dart';
 import 'package:nub_book_sharing/src/utils/constants/m_colors.dart';
 import 'package:nub_book_sharing/src/utils/constants/m_dimensions.dart';
 import 'package:nub_book_sharing/src/utils/constants/m_styles.dart';
@@ -30,13 +30,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   late TabController _mainTabController;
   final mainList = ["For you", "Home","Downloads", "Earnings"];
-  final secondaryList = ["CSE", "EEE","TextTile", "LLB"];
+  final secondaryList = ["CSE", "EEE","TextTile", "LLB", "Others"];
   late ScrollController controller = ScrollController();
   String tabsModel = '';
   @override
   void initState() {
     Get.find<BookController>().getAllSlider();
-    Get.find<BookController>().getAllBooks(false);
+    Get.find<BookController>().getContinueBookList();
+    Get.find<BookController>().getAllBooks();
+    Get.find<BookController>().getUserBook();
     _mainTabController = TabController(length: mainList.length, vsync: this);
     _mainTabController.addListener(()=> setState(() {}));
     super.initState();
@@ -68,7 +70,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           margin: const EdgeInsets.fromLTRB(0,16,0,10),
                           padding: const EdgeInsets.only(left: 4),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(50),
+                            borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: MyColor.getBorderColor()),
                           ),
                           child: TextField(
@@ -77,6 +79,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             style: robotoRegular.copyWith(fontSize: MySizes.fontSizeDefault, color: MyColor.getTextColor()),
                             cursorColor: Theme.of(context).primaryColor,
                             autofocus: false,
+                            readOnly: true,
+                            onTap: ()=> Get.to(const SearchScreen()),
                             decoration: InputDecoration(
                                 fillColor: MyColor.getBackgroundColor(),
                                 hintText: 'Search by subject name or code',
@@ -118,7 +122,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   },
                   body: RefreshIndicator(
                     onRefresh: () async{
-                      await Get.find<BookController>().getAllBooks(true);
+                     await Get.find<BookController>().getAllSlider();
+                    // await Get.find<BookController>().getContinueBookList();
+                      //await Get.find<BookController>().getAllBooks(true);
                     },
                     child: ListView(
                       children: [
@@ -208,9 +214,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         ),
 
 
-                        if(book.isBookEmpty)...[
+                        if(book.isContinueBooksEmpty)...[
                           const Center(child: CircularProgressIndicator()),
-                        ]else if(book.bookDataList.isEmpty)...[
+                        ]else if(book.continueBooksList.isEmpty)...[
                           const NoDataScreen()
                         ]else...[
                           SingleChildScrollView(
@@ -218,10 +224,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             child: Padding(
                                 padding: const EdgeInsets.only(left: 8.0, right: 8),
                                 child: Row(
-                                  children: List.generate(book.bookDataList.length > 5 ? 5 : book.bookDataList.length,(index){
+                                  children: List.generate(book.continueBooksList.length > 5 ? 5 : book.continueBooksList.length,(index){
                                     return  Padding(
                                       padding: const EdgeInsets.all(8.0),
-                                      child: BookWidget(bookModel: book.bookDataList[index]),
+                                      child: BookWidget(bookModel: book.continueBooksList[index], isReading: true,),
                                     );
                                   }),
                                 )
@@ -236,23 +242,29 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                          child: Row(
-                            children: secondaryList.map((item){
-                              int index = secondaryList.indexOf(item);
-                              return GestureDetector(
-                                onTap: ()=> home.setTrendingIndex(index, true),
-                                child: Container(
-                                  margin: const EdgeInsets.symmetric(horizontal: 6),
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                  decoration: BoxDecoration(
-                                    color: home.selectTrendingIndex == index ? MyColor.getPrimaryColor() : Colors.transparent,
-                                    border: Border.all(color: MyColor.colorPrimary, width: 1),
-                                    borderRadius: BorderRadius.circular(50),
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: secondaryList.map((item){
+                                int index = secondaryList.indexOf(item);
+                                return GestureDetector(
+                                  onTap: (){
+                                    home.setTrendingIndex(index, true);
+                                    book.getFilterAllBooks(item);
+                                  } ,
+                                  child: Container(
+                                    margin: const EdgeInsets.symmetric(horizontal: 6),
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                    decoration: BoxDecoration(
+                                      color: home.selectTrendingIndex == index ? MyColor.getPrimaryColor() : Colors.transparent,
+                                      border: Border.all(color: MyColor.colorPrimary, width: 1),
+                                      borderRadius: BorderRadius.circular(50),
+                                    ),
+                                    child: Text(item, style: robotoRegular.copyWith(color: home.selectTrendingIndex == index ? MyColor.colorWhite : MyColor.colorPrimary, fontSize: MySizes.fontSizeDefault),),
                                   ),
-                                  child: Text(item, style: robotoRegular.copyWith(color: home.selectTrendingIndex == index ? MyColor.colorWhite : MyColor.colorPrimary, fontSize: MySizes.fontSizeDefault),),
-                                ),
-                              );
-                            }).toList(),
+                                );
+                              }).toList(),
+                            ),
                           ),
                         ),
                         const SizedBox(height: 12),

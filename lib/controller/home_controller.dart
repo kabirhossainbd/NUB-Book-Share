@@ -4,7 +4,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:nub_book_sharing/model/repo/home_repo.dart';
-import 'package:nub_book_sharing/model/response/book_model.dart';
 import 'package:nub_book_sharing/src/presentation/view/pages/drawer/main_menu.dart';
 import 'package:nub_book_sharing/src/presentation/view/pages/home/home_screen.dart';
 import 'package:nub_book_sharing/src/presentation/view/pages/message/message_users_list.dart';
@@ -93,7 +92,6 @@ class HomeController extends GetxController implements GetxService {
 
   initPageController(){
     _pageController = PageController(initialPage: 0);
-    print('-------------------:::::::::::initial pageController---');
   }
   final List<MenuClass> _screens = [
     const MenuClass("Home", Icons.home_filled, 0, HomeScreen()),
@@ -116,8 +114,6 @@ class HomeController extends GetxController implements GetxService {
    if(_pageController.hasClients){
      _pageController.jumpToPage(pageIndex);
    }
-
-   print('--------------------:::::::::$_pageIndex');
     _pageIndex = pageIndex;
     setAppbarTitle(_screens[_pageIndex].title);
     update();

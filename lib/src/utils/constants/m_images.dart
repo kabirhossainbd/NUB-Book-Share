@@ -11,6 +11,7 @@ class MyImage {
   static const String google = 'assets/images/google.png';
 
   /// for svg image
+  static const String logo = 'assets/icons/Group.png';
   static const String filter = 'assets/svg/filter-outline.svg';
   static const String edit = 'assets/svg/edit-user-outline.svg';
   static const String book = 'assets/svg/book-outline.svg';

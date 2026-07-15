@@ -29,6 +29,7 @@ class AuthController extends GetxController implements GetxService, BaseControll
           'uid' : value.user!.uid.toString(),
           'email' : value.user!.email.toString(),
           "onlineStatus" : 'active',
+          "type" : 'user',
         }).then((value){
           user?.updateDisplayName(userName).then((value){
             hideLoading();
@@ -124,7 +125,7 @@ class AuthController extends GetxController implements GetxService, BaseControll
       }
     } on Exception catch (e) {
       // TODO
-      print('exception->$e');
+      debugPrint('exception->$e');
     }
   }
 

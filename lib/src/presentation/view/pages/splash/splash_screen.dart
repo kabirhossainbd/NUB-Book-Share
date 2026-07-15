@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:nub_book_sharing/controller/auth_controller.dart';
 import 'package:nub_book_sharing/controller/save_controller.dart';
 import 'package:nub_book_sharing/src/utils/constants/m_colors.dart';
+import 'package:nub_book_sharing/src/utils/constants/m_images.dart';
 import 'package:nub_book_sharing/src/utils/constants/m_styles.dart';
 
 
@@ -46,14 +47,11 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                     colors: [
                       MyColor.colorSecondary,
                       MyColor.colorPrimary,
-
                       MyColor.getPrimaryColor(),
-
-
                     ],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    stops: [0.1, 0.5,1],
+                    stops: const [0.1, 0.5,1],
                     tileMode: TileMode.clamp),
               ),
             ),
@@ -61,7 +59,14 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
               alignment: Alignment.center,
               child: Padding(
                 padding: const EdgeInsets.all(15.0),
-                child: Text('NUB Study Materials Bank', style: robotoRegular.copyWith(color: MyColor.colorWhite, fontSize: 35), textAlign: TextAlign.center,),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Image.asset(MyImage.logo, height: 100, width: 100,),
+                    const SizedBox(height: 16),
+                    Text('NUB Study Materials Bank', style: robotoRegular.copyWith(color: MyColor.colorWhite, fontSize: 35), textAlign: TextAlign.center,),
+                  ],
+                ),
               ),
             ),
           ],

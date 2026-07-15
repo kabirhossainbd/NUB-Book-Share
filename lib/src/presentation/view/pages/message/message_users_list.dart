@@ -196,7 +196,7 @@ class _ChatUserCardState extends State<ChatUserCard> {
                   ),
                 ),
                 title: Text(widget.user.name ?? widget.user.email  ?? "", style: robotoBold.copyWith(color: MyColor.getTextColor().withOpacity(0.6), fontSize: MySizes.fontSizeLarge),),
-                subtitle: Text(_message != null ? _message!.type == Type.image ? 'image' : _message!.msg : widget.user.about ?? '',style: robotoRegular.copyWith(color: MyColor.getGreyColor(), fontSize: MySizes.fontSizeDefault), maxLines: 1),
+                subtitle: Text(_message != null ? _message!.type == MessageType.image ? 'image' : _message!.msg : widget.user.about ?? '',style: robotoRegular.copyWith(color: MyColor.getGreyColor(), fontSize: MySizes.fontSizeDefault), maxLines: 1),
                 trailing: _message == null
                     ? null //show nothing when no message is sent
                     : _message!.read.isEmpty &&

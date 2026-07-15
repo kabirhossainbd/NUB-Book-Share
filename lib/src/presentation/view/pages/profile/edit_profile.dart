@@ -40,7 +40,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
         backgroundColor: MyColor.getBackgroundColor(),
-          appBar: const CustomAppBar(title: 'My profile', isShowIcon: true),
+          appBar: const CustomAppBar(title: 'My profile', isShowIcon: false),
           body: Form(
             key: _formKey,
             child: ListView(
@@ -323,7 +323,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
                           APIs.updateProfilePicture(File(_image!));
                           // for hiding bottom sheet
-                          Navigator.pop(context);
+                         if(mounted){
+                           Navigator.pop(context);
+                         }
                         }
                       },
                       child: const Icon(Icons.image)),
@@ -347,8 +349,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           });
 
                           APIs.updateProfilePicture(File(_image!));
-                          // for hiding bottom sheet
-                          Navigator.pop(context);
+
+                          if(mounted){
+                            Navigator.pop(context);
+                          }
                         }
                       },
                       child: const Icon(Icons.camera)),

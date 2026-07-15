@@ -1,5 +1,5 @@
 buildscript {
-    ext.kotlin_version = '1.7.10'
+    ext.kotlin_version = '2.1.0'
     repositories {
         google()
         mavenCentral()
@@ -23,6 +23,42 @@ subprojects {
 }
 subprojects {
     project.evaluationDependsOn(':app')
+}
+
+subprojects {
+    def configureSubproject = { p ->
+        if (p.hasProperty('android')) {
+            if (p.android.namespace == null) {
+                p.android.namespace = p.group
+            }
+            try {
+                if (p.android.compileSdkVersion < 34) {
+                    p.android.compileSdkVersion = 34
+                }
+            } catch (Exception e) {}
+            
+            def javaVersion = "17"
+            try {
+                javaVersion = p.android.compileOptions.sourceCompatibility.toString()
+            } catch (Exception e) {}
+            
+            p.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+                kotlinOptions {
+                    jvmTarget = javaVersion
+                    jvmTargetValidationMode = org.jetbrains.kotlin.gradle.dsl.jvm.JvmTargetValidationMode.IGNORE
+                }
+            }
+            p.tasks.withType(JavaCompile).configureEach {
+                sourceCompatibility = javaVersion
+                targetCompatibility = javaVersion
+            }
+        }
+    }
+    if (project.state.executed) {
+        configureSubproject(project)
+    } else {
+        project.afterEvaluate { configureSubproject(it) }
+    }
 }
 
 tasks.register("clean", Delete) {

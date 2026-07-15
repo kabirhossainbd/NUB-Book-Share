@@ -311,11 +311,11 @@ class _ChatScreenState extends State<ChatScreen> {
               if (_textController.text.isNotEmpty) {
                 if (_list.isEmpty) {
                   //on first message (add user to my_user collection of chat user)
-                  APIs.sendFirstMessage(widget.user, _textController.text, Type.text);
+                  APIs.sendFirstMessage(widget.user, _textController.text, MessageType.text);
                 } else {
 
                   //simply send message
-                  APIs.sendMessage(widget.user, _textController.text, Type.text);
+                  APIs.sendMessage(widget.user, _textController.text, MessageType.text);
                 }
                 _textController.text = '';
               }
@@ -371,7 +371,7 @@ class _MessageCardState extends State<MessageCard> {
         //message content
         Flexible(
           child: Container(
-            padding: EdgeInsets.all(widget.message.type == Type.image ? mq.width * .03 : mq.width * .04),
+            padding: EdgeInsets.all(widget.message.type == MessageType.image ? mq.width * .03 : mq.width * .04),
             margin: EdgeInsets.symmetric(horizontal: mq.width * .04, vertical: mq.height * .01),
             decoration: const BoxDecoration(
                 color: Color.fromARGB(255, 221, 245, 255),
@@ -380,7 +380,7 @@ class _MessageCardState extends State<MessageCard> {
                     topLeft: Radius.circular(30),
                     topRight: Radius.circular(30),
                     bottomRight: Radius.circular(30))),
-            child: widget.message.type == Type.text ?
+            child: widget.message.type == MessageType.text ?
             //show text
             Text(
               widget.message.msg,
@@ -446,7 +446,7 @@ class _MessageCardState extends State<MessageCard> {
         //message content
         Flexible(
           child: Container(
-            padding: EdgeInsets.all(widget.message.type == Type.image
+            padding: EdgeInsets.all(widget.message.type == MessageType.image
                 ? mq.width * .03
                 : mq.width * .04),
             margin: EdgeInsets.symmetric(
@@ -458,7 +458,7 @@ class _MessageCardState extends State<MessageCard> {
                     topLeft: Radius.circular(30),
                     topRight: Radius.circular(30),
                     bottomLeft: Radius.circular(30))),
-            child: widget.message.type == Type.text
+            child: widget.message.type == MessageType.text
                 ?
             //show text
             Text(
@@ -506,7 +506,7 @@ class _MessageCardState extends State<MessageCard> {
                     color: Colors.grey, borderRadius: BorderRadius.circular(8)),
               ),
 
-              widget.message.type == Type.text
+              widget.message.type == MessageType.text
                   ?
               //copy option
               _OptionItem(
@@ -555,7 +555,7 @@ class _MessageCardState extends State<MessageCard> {
                 ),
 
               //edit option
-              if (widget.message.type == Type.text && isMe)
+              if (widget.message.type == MessageType.text && isMe)
                 _OptionItem(
                     icon: const Icon(Icons.edit, color: Colors.blue, size: 26),
                     name: 'Edit Message',
